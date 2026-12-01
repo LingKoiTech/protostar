@@ -1,4 +1,8 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
 import { SERVER_URL } from '../../../lib/api';
+import ArtifactVersions from './ArtifactVersions';
 
 const TYPE_LABELS: Record<string, string> = {
   feature: '需求',
@@ -13,11 +17,34 @@ const PRIORITY_CLASS: Record<string, string> = {
   P2: 'badge',
 };
 
-export default async function RequirementDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const res = await fetch(`${SERVER_URL}/requirements/${id}`, { cache: 'no-store' });
-  if (!res.ok) return <p>需求未找到 ({res.status})</p>;
-  const req = await res.json();
+export default function RequirementDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const [req, setReq] = useState<Record<string, any> | null>(null);
+  const [status, setStatus] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setReq(null);
+    setStatus(null);
+    fetch(`${SERVER_URL}/requirements/${id}`, { credentials: 'include' })
+      .then(async (res) => {
+        if (cancelled) return;
+        if (!res.ok) {
+          setStatus(res.status);
+          return;
+        }
+        setReq(await res.json());
+      })
+      .catch(() => {
+        if (!cancelled) setStatus(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  if (status !== null) return <p>需求未找到 ({status})</p>;
+  if (req === null) return <p style={{ color: 'var(--text-muted)' }}>加载中…</p>;
   return (
     <div className="nm-card" style={{ maxWidth: 640 }}>
       <h1 style={{ marginBottom: 20, color: 'var(--text)', fontSize: 20, fontWeight: 700 }}>需求详情</h1>
@@ -65,6 +92,7 @@ export default async function RequirementDetailPage({ params }: { params: Promis
           </tr>
         </tbody>
       </table>
+      <ArtifactVersions requirementId={req.id} />
     </div>
   );
 }
