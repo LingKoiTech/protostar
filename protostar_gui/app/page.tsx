@@ -112,7 +112,7 @@ export default async function HomePage() {
             版本
           </div>
           <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--text)', marginBottom: 10 }}>
-            v0.3.0
+            v0.4.0
           </div>
           <span className="badge badge-accent">● Protostar</span>
         </div>
