@@ -6,7 +6,7 @@ if sys.platform == "win32":
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import health, auth, requirements, artifacts, approvals, runs, worker
+from app.routers import health, auth, requirements, artifacts, approvals, runs, worker, files
 
 app = FastAPI(title="Protostar Server")
 
@@ -25,3 +25,4 @@ app.include_router(artifacts.router, prefix="/api/v1")
 app.include_router(approvals.router, prefix="/api/v1")
 app.include_router(runs.router, prefix="/api/v1")
 app.include_router(worker.router, prefix="/api/v1")
+app.include_router(files.router, prefix="/api/v1")
