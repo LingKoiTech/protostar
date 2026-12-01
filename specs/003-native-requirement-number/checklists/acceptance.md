@@ -1,7 +1,8 @@
 # 003 验收记录
 
 **日期**：2026-11-14  
-**版本**：0.2.0（发布待 HumanMiao 人工授权）
+**版本**：0.2.0（发布待 HumanMiao 人工授权）  
+**注**：003 tasks 未获批（`tasks_approval=pending`），其 SHA `5ed061d813d1598f20b7b31f63bab5373d5e288f8d9d4f489a1dbaf254fa32aa` 为登记值，详见 `checklists/tasks-decision.md`。
 
 ## 验收结果
 
@@ -33,3 +34,5 @@ uq_requirements_project_active exists: False
 seq_number column exists: True
 rows with null/zero seq_number: 0
 ```
+
+> 注：003 tasks 未获批（tasks_approval=pending），其 SHA 5ed061d813d1598f20b7b31f63bab5373d5e288f8d9d4f489a1dbaf254fa32aa 仅为登记值；见 [tasks-decision.md](tasks-decision.md)。SC-006 局限：迁移时表为空，ROW_NUMBER 回填处理 0 行，非空表回填未实测。
