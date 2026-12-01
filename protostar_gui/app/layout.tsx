@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import SidebarNav from './components/SidebarNav';
+import SidebarShell from './components/SidebarShell';
 import ThemeToggle from './components/ThemeToggle';
 import ConnectionStatus from './components/ConnectionStatus';
 
@@ -20,67 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body style={{ display: 'flex', minHeight: '100vh', background: 'var(--canvas)' }}>
         {/* Sidebar */}
-        <aside style={{
-          width: 'var(--sidebar-w)',
-          minWidth: 'var(--sidebar-w)',
-          background: 'var(--surface)',
-          boxShadow: '4px 0 20px rgba(102,180,220,0.12)',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '24px 0 20px',
-          position: 'sticky',
-          top: 0,
-          height: '100vh',
-          overflowY: 'auto',
-        }}>
-          {/* Logo */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '0 16px 20px' }}>
-            <div style={{
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              background: 'var(--accent-gradient)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 4px 12px rgba(102,204,255,0.4)',
-              fontSize: 18,
-              flexShrink: 0,
-            }}>✦</div>
-            <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--text)', letterSpacing: '-0.01em' }}>
-              Protostar
-            </div>
-          </div>
-
-          {/* Nav groups */}
-          <SidebarNav />
-
-          {/* User info */}
-          <div style={{
-            padding: '12px 16px 0',
-            borderTop: '1px solid var(--border)',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-          }}>
-            <div style={{
-              width: 32,
-              height: 32,
-              borderRadius: '50%',
-              background: 'var(--accent-gradient)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 13,
-              color: '#fff',
-              fontWeight: 700,
-              flexShrink: 0,
-            }}>M</div>
-            <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              用户
-            </div>
-          </div>
-        </aside>
+        <SidebarShell />
 
         {/* Main wrapper — topbar + content */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>

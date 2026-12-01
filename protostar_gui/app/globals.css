@@ -50,6 +50,7 @@
 
   /* Sidebar */
   --sidebar-w: 220px;
+  --sidebar-collapsed-w: 56px;
 }
 
 html, body {

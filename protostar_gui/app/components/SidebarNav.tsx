@@ -70,22 +70,24 @@ function isActive(href: string, pathname: string): boolean {
   return pathname === href || pathname.startsWith(href + '/');
 }
 
-export default function SidebarNav() {
+export default function SidebarNav({ collapsed }: { collapsed: boolean }) {
   const pathname = usePathname();
   return (
-    <nav style={{ flex: 1, padding: '0 10px', display: 'flex', flexDirection: 'column' }}>
+    <nav style={{ flex: 1, padding: collapsed ? '0' : '0 10px', display: 'flex', flexDirection: 'column', overflowX: 'hidden' }}>
       {GROUPS.map(group => (
         <div key={group.label} style={{ marginBottom: 4 }}>
-          <div style={{
-            fontSize: 10,
-            fontWeight: 700,
-            color: 'var(--text-faint)',
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            padding: '10px 10px 4px',
-          }}>
-            {group.label}
-          </div>
+          {!collapsed && (
+            <div style={{
+              fontSize: 10,
+              fontWeight: 700,
+              color: 'var(--text-faint)',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              padding: '10px 10px 4px',
+            }}>
+              {group.label}
+            </div>
+          )}
           {group.items.map(({ href, icon, label, color }) => {
             const active = isActive(href, pathname);
             const iconBg: CSSProperties = {
@@ -101,6 +103,28 @@ export default function SidebarNav() {
               color: active ? color : color + 'BB',
               transition: 'all 0.15s',
             };
+            if (collapsed) {
+              return (
+                <a
+                  key={href}
+                  href={href}
+                  title={label}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: '8px 0',
+                    borderRadius: 'var(--radius-sm)',
+                    background: active ? `${color}10` : 'transparent',
+                    transition: 'background 0.12s',
+                    marginBottom: 2,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <span style={iconBg}>{ICONS[icon]}</span>
+                </a>
+              );
+            }
             return (
               <a
                 key={href}
