@@ -41,7 +41,7 @@ Protostar 是泠鱼科技（LingKoiTech）的独立公开项目。产品目标�
 | `protostar_skills` | 本项目的版本化工作流指引，动作通过 CLI 执行 |
 | `protostar_gui` | Next.js／TypeScript 界面：需求、审批、图、会话、知识与统计 |
 
-项目级需求根由 `.specify/project-config.json` 的 `spec_directory` 配置，当前为 `specs/`。研发前阅读并执行[研发说明](docs/development.md)。主目录留在 `dev`，展示只用 `http://127.0.0.1:3000`。每项新需求建立 `feature/NNN-slug` 和 `Worktrees/NNN-slug`，核对工作目录本地 `.specify/feature.json`，经审核和单独授权后按依赖顺序合入 `dev`。
+项目级需求根由 `.specify/project-config.json` 的 `spec_directory` 配置，当前为 `specs/`。研发前阅读并执行[研发说明](docs/development.md)。主目录留在 `dev`，展示只用 `http://127.0.0.1:3000`。每项新需求建立 `feature/NNN-slug` 和 `worktrees/feature/NNN-slug`，核对工作目录本地 `.specify/feature.json`，经审核和单独授权后按依赖顺序合入 `dev`。
 
 根 `.env` 为只读生产配置，禁止用于开发或测试。独立开发库使用 `.env.local`，从空库或经授权的脱敏备份准备。仅需清理业务表的测试可以临时启动本机 PostgreSQL，必须通过 `.env.test` 或 `PROTOSTAR_TEST_ENV_FILE` 选择独立测试库。
 

@@ -4,19 +4,19 @@
 
 ## 1. 一个 spec 一个工作目录
 
-在主目录核对分支、未提交文件和已有工作目录。每个新 spec 从 `dev` 建立 `feature/NNN-slug` 分支，检出到 `Worktrees/NNN-slug`；编号补足三位，短名与 `specs/` 下目录一致。以下为首次创建示例，已有工作目录直接进入，不要重复创建或覆盖他人改动。
+在主目录核对分支、未提交文件和已有工作目录。每个新 spec 从 `dev` 建立 `feature/NNN-slug` 分支，检出到 `worktrees/feature/NNN-slug`；编号补足三位，短名与 `specs/` 下目录一致。以下为首次创建示例，已有工作目录直接进入，不要重复创建或覆盖他人改动。
 
 ```bash
 git branch --show-current
 git status --short
 git worktree list
-git worktree add -b feature/006-versioned-approval-workflow Worktrees/006-versioned-approval-workflow dev
+git worktree add -b feature/006-versioned-approval-workflow worktrees/feature/006-versioned-approval-workflow dev
 ```
 
 只有确实依赖尚未合入的版本，才记录依赖并明确指定上游分支作为起点。例如 007 依赖 006，可在主目录执行：
 
 ```bash
-git worktree add -b feature/007-agent-development-loop Worktrees/007-agent-development-loop feature/006-versioned-approval-workflow
+git worktree add -b feature/007-agent-development-loop worktrees/feature/007-agent-development-loop feature/006-versioned-approval-workflow
 ```
 
 此后仅在对应工作目录修改、运行、检查和提交该 spec。先核对 `git branch --show-current` 与目标编号，再按 spec → plan → tasks 逐版审核、取得人工批准，按获批任务实施。不要把主目录中其他 spec 的草稿、配置或未提交改动带入分支。
