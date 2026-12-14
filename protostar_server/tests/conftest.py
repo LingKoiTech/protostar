@@ -1,5 +1,6 @@
 import asyncio
 import os
+from pathlib import Path
 import sys
 import uuid
 
@@ -9,31 +10,41 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 
+from test_database_env import TEST_SETTINGS, assert_database_name, load_test_environment
+
 # psycopg3 async requires SelectorEventLoop on Windows
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
-# ── engine & session ──────────────────────────────────────────────────────────
-
-TEST_DB_URL = os.environ["DATABASE_URL"]
+TEST_ENV = load_test_environment(Path(__file__).resolve().parents[2])
+EXPECTED_DB_NAME = TEST_ENV.database_name
+TEST_DB_URL = TEST_ENV.url
+for key in tuple(os.environ):
+    if key.upper().startswith("PG") or key in TEST_SETTINGS or key == "TEST_ADMIN_DATABASE_URL":
+        del os.environ[key]
+os.environ.update(TEST_ENV.child_environment(os.environ))
 
 test_engine = create_async_engine(TEST_DB_URL, echo=False)
 test_session_factory = async_sessionmaker(test_engine, expire_on_commit=False)
 
 
+async def _assert_connected_test_db(conn) -> None:
+    actual = (await conn.execute(text("SELECT current_database()"))).scalar_one()
+    assert_database_name(actual, EXPECTED_DB_NAME)
+
+
 @pytest_asyncio.fixture(scope="session", autouse=True)
 async def setup_schema():
-    """Ensure schema exists (alembic upgrade head must have been run first)."""
     async with test_engine.connect() as conn:
-        await conn.execute(text("SELECT 1"))
+        await _assert_connected_test_db(conn)
     yield
     await test_engine.dispose()
 
 
 @pytest_asyncio.fixture(autouse=True)
 async def clean_tables():
-    """Truncate all data tables before each test."""
     async with test_engine.begin() as conn:
+        await _assert_connected_test_db(conn)
         await conn.execute(text(
             "TRUNCATE run_outputs, runs, approval_records, artifacts, "
             "requirements, sessions, worker_sessions, local_users, projects "

@@ -12,7 +12,7 @@ Protostar 是泠鱼科技（LingKoiTech）的独立公开项目。产品目标�
 | [002 spec](specs/002-minimum-bootstrap-loop/spec.md) | 最小自举构建循环（0.1.0，已验收） |
 | [003 spec](specs/003-native-requirement-number/spec.md) | 原生需求编号 PRO-N（0.2.0，已验收） |
 | [004 spec](specs/004-requirement-type-priority/spec.md) | 需求类型/优先级/筛选（0.3.0，已验收） |
-| [005 spec](specs/005-spec-product-metadata/spec.md) | spec／plan／tasks 产物登记、版本与生成来源（0.4.0，spec/plan/tasks 已批准、尚未实施） |
+| [005 spec](specs/005-spec-product-metadata/spec.md) | spec／plan／tasks 产物登记、版本与生成来源（0.4.0，已实施并验收） |
 | [公开来源清单](docs/sources/README.md) | 来源编号、公开副本、哈希与历史资料分类 |
 | [贡献指南](docs/contributing.md) | Issues、Pull Requests 与公开讨论 |
 | [安全策略](docs/security.md) | 私密漏洞报告与敏感资料处理 |
@@ -41,7 +41,9 @@ Protostar 是泠鱼科技（LingKoiTech）的独立公开项目。产品目标�
 | `protostar_skills` | 本项目的版本化工作流指引，动作通过 CLI 执行 |
 | `protostar_gui` | Next.js／TypeScript 界面：需求、审批、图、会话、知识与统计 |
 
-项目级需求根由 `.specify/project-config.json` 的 `spec_directory` 配置，当前为 `specs/`；活跃需求编号由机器本地的 `.specify/feature.json` 记录（不入库，当前指向 `specs/005-spec-product-metadata`；005/0.4.0 已批准 spec/plan/tasks，尚未实施）。
+项目级需求根由 `.specify/project-config.json` 的 `spec_directory` 配置，当前为 `specs/`。研发前阅读并执行[研发说明](docs/development.md)。主目录留在 `dev`，展示只用 `http://127.0.0.1:3000`。每项新需求建立 `feature/NNN-slug` 和 `Worktrees/NNN-slug`，核对工作目录本地 `.specify/feature.json`，经审核和单独授权后按依赖顺序合入 `dev`。
+
+根 `.env` 为只读生产配置，禁止用于开发或测试。独立开发库使用 `.env.local`，从空库或经授权的脱敏备份准备。仅需清理业务表的测试可以临时启动本机 PostgreSQL，必须通过 `.env.test` 或 `PROTOSTAR_TEST_ENV_FILE` 选择独立测试库。
 
 模块级需求按具体模块范围保存到 `protostar_<module>/specs/`，实际选择通过 `SPECIFY_FEATURE_DIRECTORY` 明确指定。
 

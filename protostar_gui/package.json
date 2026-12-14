@@ -3,7 +3,10 @@
   "version": "0.4.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
+    "dev:spec": "node scripts/dev.mjs --spec",
+    "web:guidance": "modern-web-guidance",
+    "web:scan": "modern-web-guidance legacy-scan app lib components --json",
     "build": "next build",
     "start": "next start"
   },
@@ -16,6 +19,7 @@
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "modern-web-guidance": "1.0.4",
     "playwright": "1.65.0",
     "typescript": "^5"
   }

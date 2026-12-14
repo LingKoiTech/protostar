@@ -2,13 +2,17 @@
 
 本文件是 Protostar 公开文档的统一入口。仓库根 [`README.md`](../README.md) 提供项目简介与当前状态；本文件说明有哪些文档、各自负责什么、如何按需要阅读。
 
+研发前阅读并执行[研发说明](development.md)。主目录 `dev` 只展示 `http://127.0.0.1:3000`，每个新 spec 建立独立分支。服务启动与数据库隔离要求见[安全启动](../README.md#安全启动)。
+
 ## 当前状态
 
+- 当前主干为 [005](../specs/005-spec-product-metadata/spec.md)，0.4.0。006 和 007 的实现及验收情况分别见对应功能分支。
+
 - 002 最小启动闭环已实施：`protostar_server`（FastAPI + PostgreSQL）与 `protostar_worker`（轮询领取任务、执行命令并回传结果）可运行；002 spec／plan／tasks 均已批准，T001–T030 已执行。
-- 端到端验收已通过：登录 → 登记需求 → 上传并逐层批准 spec／plan／tasks → 显式启动 Run → worker 领取并执行 `002-healthcheck`，运行输出的 stdout 为 `002 bootstrap healthcheck OK` 且退出码为 0；server 仅监听 `127.0.0.1:8000`（T027／SC-004）。本机启动方式见 [`bootstrap_server.py`](../bootstrap_server.py) 与 [002 quickstart](../specs/002-minimum-bootstrap-loop/quickstart.md)，验收脚本为 [`e2e_acceptance.py`](../e2e_acceptance.py)。
+- 端到端验收已通过：登录 → 登记需求 → 上传并逐层批准 spec／plan／tasks → 显式启动 Run → worker 领取并执行 `002-healthcheck`，运行输出的 stdout 为 `002 bootstrap healthcheck OK` 且退出码为 0；server 仅监听 `127.0.0.1:8000`（T027／SC-004）。本机启动方式见[研发说明](development.md)，独立测试库的验收脚本为 [`e2e_acceptance.py`](../e2e_acceptance.py)。
 - 项目级需求 [001](../specs/001-protostar-server-init-migration/spec.md) 为 Draft，待维护者审阅；001 plan/tasks 已于 2026-11-13 批准，T001–T031 已执行，详见 [plan-decision.md](../specs/001-protostar-server-init-migration/checklists/plan-decision.md) 与 [analyze-tasks.md](../specs/001-protostar-server-init-migration/checklists/analyze-tasks.md)。
 - [002 spec](../specs/002-minimum-bootstrap-loop/spec.md)、[002 plan](../specs/002-minimum-bootstrap-loop/plan.md) 与 002 tasks 已落盘，approval-002-spec.json／approval-002-plan.json（plan.md SHA 792b5de0…）与 002 tasks 批准记录已登记。
-- 阶段入口状态仅维护本文件与 [docs/governance.md](governance.md)。根 `AGENTS.md` 与根 `README.md` 的状态更新登记为待 T031 处理，当前文件保持。
+- 本机验证配置与开发步骤见[研发说明](development.md)。检查结果以对应编号的验收记录为准。
 - `.specify/memory/constitution.md` 的 1.0.0 正式正文已生成，待 HumanMiao 审批，尚未生效；批准栏为空，固定基线更新待 T033／T034 的明确批准。
 - [治理提案](governance.md)等待维护者批准，尚未生效；003（0.2.0，原生需求编号 PRO-N）与 004（0.3.0，需求类型/优先级/筛选）已实施并验收，spec/plan/tasks 产物已批准，发布待 HumanMiao 人工授权。
 

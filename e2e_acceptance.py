@@ -1,11 +1,4 @@
-"""
-002 端到端验收（T029）：登录 → 需求 → 产物 → 逐层批准 → 越序拒绝 → 启动 Run
-→ worker 领取并执行 002-healthcheck → 校验 stdout/exit_code → T027 loopback 绑定。
-
-前置：protostar_server 已在 127.0.0.1:8000 运行（用 bootstrap_server.py 启动）。
-
-用法：.venv/Scripts/python.exe e2e_acceptance.py
-"""
+# 独立测试库验收：本机 8000 服务与脚本使用相同的测试配置文件。
 import os
 import pathlib
 import socket
@@ -21,16 +14,18 @@ REPO = pathlib.Path(__file__).resolve().parent
 SRVDIR = REPO / "protostar_server"
 WORKERDIR = REPO / "protostar_worker"
 VENV_PY = REPO / ".venv" / "Scripts" / "python.exe"
-PGDATA = pathlib.Path("C:/protostar-pgdata")
+sys.path.insert(0, str(SRVDIR))
+from test_database_env import TEST_SETTINGS, assert_database_name, load_test_environment
 
 HOST = "127.0.0.1"
 PORT = 8000
 BASE = f"http://{HOST}:{PORT}/api/v1"
-_raw_pw = os.environ.get("ADMIN_PASSWORD")
-if not _raw_pw:
-    print("ERROR: ADMIN_PASSWORD not set. Load .env before running this script.", file=sys.stderr)
-    sys.exit(1)
-ADMIN_PASSWORD = _raw_pw
+TEST_ENV = load_test_environment(REPO)
+for key in tuple(os.environ):
+    if key.upper().startswith("PG") or key in TEST_SETTINGS or key == "TEST_ADMIN_DATABASE_URL":
+        del os.environ[key]
+os.environ.update(TEST_ENV.child_environment(os.environ))
+ADMIN_PASSWORD = TEST_ENV.values["ADMIN_PASSWORD"]
 TASK_REF = "002-healthcheck"
 EXPECTED_STDOUT = "002 bootstrap healthcheck OK"
 RUN_TIMEOUT = 30.0
@@ -50,37 +45,19 @@ def check(name: str, ok: bool, detail: str = "") -> None:
         sys.exit(1)
 
 
-def _database_uri() -> str:
-    """优先用环境变量；否则通过 pgserver 句柄读取（不改变 server 进程持有的实例）。"""
-    uri = os.environ.get("DATABASE_URL")
-    if uri:
-        return uri.replace("postgresql+psycopg://", "postgresql://")
-    import pgserver
-
-    handle = pgserver.get_server(pgdata=PGDATA, cleanup_mode=None)
-    return handle.get_uri("protostar_dev")
-
-
-def cleanup_database() -> None:
-    """清空 002 业务数据，保留 projects / local_users / sessions。
-
-    worker_sessions 必须一并清空：单 worker 约束下 register 遇到任何既有
-    WorkerSession 会返回 409，worker 将无法启动。
-    """
+def cleanup_database(session_id: str) -> None:
     import psycopg
-    from urllib.parse import urlparse
 
-    uri = _database_uri()
-    host = urlparse(uri).hostname or ""
-    if host not in ("127.0.0.1", "localhost"):
-        print(
-            f"ERROR: cleanup_database 拒绝对非本机数据库（{host}）执行。"
-            " 请将 DATABASE_URL 指向本机独立测试库再运行验收脚本。",
-            file=sys.stderr,
-        )
-        sys.exit(1)
-
-    with psycopg.connect(uri, autocommit=True) as conn:
+    uri = TEST_ENV.database_url.set(drivername="postgresql").render_as_string(hide_password=False)
+    with psycopg.connect(uri, connect_timeout=3) as conn:
+        actual_db = conn.execute("SELECT current_database()").fetchone()[0]
+        assert_database_name(actual_db, TEST_ENV.database_name)
+        session = conn.execute(
+            "SELECT 1 FROM sessions WHERE id = %s AND expires_at > CURRENT_TIMESTAMP",
+            (uuid.UUID(session_id),),
+        ).fetchone()
+        if session is None:
+            raise RuntimeError("验收 API 未连接选定的独立测试库。")
         for table in (
             "run_outputs",
             "runs",
@@ -148,18 +125,13 @@ def main() -> None:
 
     client = httpx.Client(base_url=BASE, timeout=10.0)
 
-    step("[1/10] 清理 dev 库业务数据")
-    try:
-        cleanup_database()
-    except Exception as exc:
-        print(f"FAIL  数据库清理失败: {exc}", flush=True)
-        sys.exit(1)
-    check("数据库可连接且已清空 002 表", True)
-
-    step("[2/10] §6 登录（admin）")
+    step("[1/10] 登录本机验收服务")
     resp = client.post("/auth/login", json={"username": "admin", "password": ADMIN_PASSWORD})
     check("POST /auth/login → 200 且下发 ps_session", resp.status_code == 200 and "ps_session" in client.cookies,
           f"status={resp.status_code}")
+
+    step("[2/10] 验证并清理独立测试库业务数据")
+    cleanup_database(client.cookies["ps_session"])
 
     step("[3/10] §7 登记需求")
     resp = client.post("/requirements", json={"title": "002 e2e acceptance", "scope": "minimum bootstrap loop"})
@@ -214,10 +186,15 @@ def main() -> None:
     worker_env = os.environ.copy()
     worker_env["OMP_PATH"] = str(VENV_PY)  # 契约要求该变量存在；002-healthcheck 命令由 server 下发
     worker_env["PYTHONUNBUFFERED"] = "1"
-    worker_log = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace")
+    worker_env["PYTHONPATH"] = str(WORKERDIR)
+    worker_log = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace", dir=REPO / "docs" / "temp")
+    state_dir = tempfile.TemporaryDirectory(dir=REPO / "docs" / "temp")
     worker = subprocess.Popen(
-        [str(VENV_PY), "-m", "worker.main", "--server", BASE],
-        cwd=str(WORKERDIR),
+        [str(VENV_PY), "-c",
+         "import os,runpy; import worker.local_state as state; "
+         "state.DB_PATH=os.path.join(os.getcwd(),'local_state.db'); "
+         "runpy.run_module('worker.main',run_name='__main__')", "--server", BASE],
+        cwd=state_dir.name,
         env=worker_env,
         stdout=worker_log,
         stderr=subprocess.STDOUT,
@@ -252,6 +229,7 @@ def main() -> None:
             worker.kill()
             worker.wait()
         worker_log.close()
+        state_dir.cleanup()
 
     step("[9/10] §10 校验运行结果")
     resp = client.get(f"/runs/{run_id}")
